@@ -1,5 +1,38 @@
 # Changes
 
+## 2026-07-16 - P2 - Pin the Twitter authorization URL trust decision
+
+### Summary
+
+The Twitter authorization URL trust guard in `MainActivity.java` was asserted
+only as bare source fragments (`"https".equals(uri.getScheme())`,
+`"api.twitter.com".equals(uri.getHost())`, `uri.getPort() == -1`,
+`"/oauth/authenticate".equals(uri.getPath())`) plus its call site. Those
+fragments prove the text exists, never that it decides anything, so the guard
+could be neutered or commented out while every asserted literal stayed
+byte-identical and the full gate stayed green. The checker now pins the whole
+`isTrustedTwitterAuthenticationUri` construct, so the trust decision must be
+returned directly from the scheme, host, port, and path checks.
+
+This is a verification gap, not a live defect: the shipped guard is correct and
+unchanged. Only the checker and its tests changed.
+
+### Files changed
+
+- `scripts/check-android-baseline.py` — added a whole-construct pin for the
+  authorization URL trust decision, matching the existing `trusted_launch` pin.
+- `tests/test_android_baseline.py` — added neuter and comment-decoy contracts.
+- `scripts/check-android-baseline.py`, `tests/test_reviewed_hashes.py`, and
+  `Makefile` — synchronized the protected test inventory and test count.
+
+### Tests
+
+- RED: both new contracts failed against the previous bare-fragment checker
+  ("mutated MainActivity authentication contract was accepted").
+- The neuter, comment, and deletion mutations are each now rejected with a
+  guard-specific diagnostic; the deletion control was already rejected before.
+- Python 3.12.3: `make lint`, `make test`, `make check` — 100 tests, green.
+
 ## 2026-06-26 10:25 PDT - P1 - Disable album-art redirects
 
 ### Summary

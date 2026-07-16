@@ -145,6 +145,42 @@ class MainActivityAuthenticationContractTests(unittest.TestCase):
             )
         )
 
+    def test_rejects_neutered_twitter_authorization_uri_guard(self):
+        self.assert_rejected(
+            self.source.replace(
+                "        return uri != null\n"
+                '                && "https".equals(uri.getScheme())\n'
+                '                && "api.twitter.com".equals(uri.getHost())\n'
+                "                && uri.getPort() == -1\n"
+                '                && "/oauth/authenticate".equals(uri.getPath());',
+                "        boolean trusted = uri != null\n"
+                '                && "https".equals(uri.getScheme())\n'
+                '                && "api.twitter.com".equals(uri.getHost())\n'
+                "                && uri.getPort() == -1\n"
+                '                && "/oauth/authenticate".equals(uri.getPath());\n'
+                "        return true;",
+                1,
+            )
+        )
+
+    def test_rejects_commented_twitter_authorization_uri_guard(self):
+        self.assert_rejected(
+            self.source.replace(
+                "        return uri != null\n"
+                '                && "https".equals(uri.getScheme())\n'
+                '                && "api.twitter.com".equals(uri.getHost())\n'
+                "                && uri.getPort() == -1\n"
+                '                && "/oauth/authenticate".equals(uri.getPath());',
+                "        /* return uri != null\n"
+                '                && "https".equals(uri.getScheme())\n'
+                '                && "api.twitter.com".equals(uri.getHost())\n'
+                "                && uri.getPort() == -1\n"
+                '                && "/oauth/authenticate".equals(uri.getPath()); */\n'
+                "        return true;",
+                1,
+            )
+        )
+
     def test_rejects_unchecked_twitter_credential_persistence(self):
         self.assert_rejected(
             self.source.replace(
